@@ -42,6 +42,11 @@ def main():
         raise ValueError(f"image is {size} bytes, over the 1 MiB limit")
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     shutil.copyfile(SOURCE, OUTPUT)
+    # Verify the copy landed intact before reporting success.
+    if os.path.getsize(OUTPUT) != size:
+        raise ValueError("copied output does not match the source size")
+    if png_size(OUTPUT) != (width, height):
+        raise ValueError("copied output does not match the source dimensions")
     digest = hashlib.sha256(open(OUTPUT, "rb").read()).hexdigest()
     print(f"wrote {OUTPUT}: {width}x{height}, {size} bytes, sha256 {digest}")
     return 0
